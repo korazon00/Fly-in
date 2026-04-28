@@ -1,1 +1,9 @@
-nb_drones : 848   #GGGGGGGGG
+nb_drones: 12
+
+start_hub: start -10 -10 [zone=Normal]
+
+hub: tunnelB 0 2
+end_hub: goal -10 -10 [color=red]
+
+connection: goal-tunnelB
+connection: start-tunnelB [max_link_capacity=2]

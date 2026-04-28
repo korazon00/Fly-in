@@ -1,12 +1,37 @@
-from typing import List, Dict
-from pydantic import BaseModel, Field, model_validator
+from typing import List, Dict, Any, Tuple
+from enum import Enum
 
 
 class ParserError(Exception):
     pass
 
 
+class Colors(Enum):
+    BLACK = "\033[30m"
+    RED = "\033[31m"
+    GREEN = "\033[32m"
+    YELLOW = "\033[33m"
+    BLUE = "\033[34m"
+    MAGENTA = "\033[35m"
+    CYAN = "\033[36m"
+    WHITE = "\033[37m"
+
+    GRAY = "\033[90m"
+    GREY = "\033[90m"
+
+    RESET = "\033[0m"
+
+
 class Parser:
+    def __init__(self) -> None:
+        self.data: Dict[str, Any] = {
+            "nb_drones": 0,
+            "start": None,
+            "end": None,
+            "zones": {},
+            "connections": []
+        }
+        self.list_of_con: List[Tuple[int, int]] = []
 
     def readfile(self, file: str) -> List[str]:
         try:
@@ -21,32 +46,194 @@ class Parser:
             cleaned = []
             for line in lines:
                 line = line.strip()
-                if not line:
-                    continue
-                if line.startswith("#"):
+                if not line or line.startswith("#"):
                     continue
                 if "#" in line:
                     line = line.split("#")[0].strip()
                 cleaned.append(line)
             return cleaned
 
-    def parse_nb_drones(self, line: str) -> int:
+    def parse_nb_drones(self, line: str) -> None:
         if not line.startswith("nb_drones"):
             raise ParserError("first line must define 'nb_drones'")
         try:
-            value = int(line.split(":")[1].strip())
+            splt_nb_drones = line.split(":")
+            if len(splt_nb_drones) != 2:
+                raise ParserError(f"invalid nb_drones syntax in line '{line}'")
+            value = int(splt_nb_drones[1])
             if value <= 0:
                 raise ValueError
-            return value
+            self.data["nb_drones"] = value
         except ValueError:
-            raise ParserError("nb_drones must be positive integer")
+            raise ParserError("nb_drones must be positive integer"
+                              " and big than 0")
 
-    def parser(self, file: str) -> None:
-        lines = self.readfile(file)
-        lines = self.cleanlines(lines)
+
+    def split_metadata(self, content: str, conn_or_hub: str) -> tuple[str, Dict[str, str]]:
+        tags_hub = ('color', 'zone', 'max_drones')
+        if "[" not in content:
+            return content, {}
+
+        if content.count("[") != 1 or content.count("]") != 1:
+            raise ParserError(f"invalid zone syntax in ({content})")
+
+        if not content.endswith("]"):
+            raise ParserError("invalid metadata syntax")
+
+        main, meta = content.split("[", 1)
+        meta = meta[:-1]
+
+        metadata = {}
+        for item in meta.split():
+            if item.count("=") != 1:
+                raise ParserError(f"invalid metadata item: '{item}'")
+            key, value = item.split("=", 1)
+            if conn_or_hub == "hub":
+                if key not in tags_hub:
+                    raise ParserError(f"invalid metadata in '{content}'")
+            elif conn_or_hub == "connection":
+                if key != "max_link_capacity":
+                    raise ParserError(f"invalid metadata in 'connection: {content}'")
+            if key in metadata.keys():
+                raise ParserError(f"duplicate metadata item in '{content}'")
+            metadata[key] = value
+
+        return main.strip(), metadata
+
+
+    def parse_zone(self, line: str, zone_role: str) -> None:
+        prefix = f"{zone_role}:"
+        content = line[len(prefix):].strip()
+
+        main, meta = self.split_metadata(content, "hub")
+        parts = main.split()
+
+        if len(parts) != 3:
+            raise ParserError("zone must have name and coordinates")
+
+        name = parts[0]
+
+        if "-" in name or " " in name:
+            raise ParserError("invalid zone name")
+
+        try:
+            x = int(parts[1])
+            y = int(parts[2])
+        except ValueError:
+            raise ParserError("zone coordinates must be integers")
+
+        zone_type = meta.get("zone", "normal")
+        if zone_type.lower() not in ("normal", "blocked", "restricted", "priority"):
+            raise ParserError(f"invalid zone type: {zone_type}")
+        try:
+            if zone_role in ('start_hub', 'end_hub'):
+                max_drones = self.data["nb_drones"]
+            else:
+                max_drones = int(meta.get("max_drones", 1))
+
+            if max_drones <= 0:
+                raise ParserError("max_drones must be positive")
+        except ValueError:
+            raise ParserError("max_drones must be integer")
+        
+        color = meta.get("color")
+        if color:
+            if " " in color:
+                raise ParserError("color name must be a single word")
+            if color not in [c.name.lower() for c in Colors]:
+                raise ParserError(f"the '{color}' is not valid color")
+
+        zone = {
+            "name": name,
+            "x": x,
+            "y": y,
+            "zone": zone_type,
+            "color": color,
+            "max_drones": max_drones,
+        }
+
+        if zone_role == "hub":
+            if name in self.data["zones"]:
+                raise ParserError(f"duplicate zone: {name}")
+            self.data["zones"][name] = zone
+
+        elif zone_role == "start_hub":
+            if self.data["start"]:
+                raise ParserError("multiple start_hub defined")
+            if name in self.data["zones"]:
+                raise ParserError(f"duplicate zone: {name}")
+            self.data["start"] = zone
+            self.data["zones"][name] = zone
+
+        elif zone_role == "end_hub":
+            if self.data["end"]:
+                raise ParserError("multiple end_hub defined")
+            if name in self.data["zones"]:
+                raise ParserError(f"duplicate zone: {name}")
+            self.data["end"] = zone
+            self.data["zones"][name] = zone
+
+
+    def parse_connection(self, line: str) -> None:
+        content = line[len("connection:"):].strip()
+        main, meta = self.split_metadata(content, "connection")
+
+        if "-" not in main:
+            raise ParserError("invalid connection syntax")
+
+        a, b = main.split("-", 1)
+        if (a, b) in self.list_of_con or (b, a) in self.list_of_con:
+            raise ParserError(f"duplicate connection in line '{line}'")
+        elif a == b:
+            raise ParserError(f"invalid connection '{a}-{b}': "
+                              f"source and destination must be different in line '{line}'")
+        else:
+            self.list_of_con.append((a, b))
+
+        if a not in self.data["zones"] or b not in self.data["zones"]:
+            raise ParserError(f"connection uses undefined zone in '{line}'")
+
+        try:
+            max_cap = int(meta.get("max_link_capacity", 1))
+        except ValueError:
+            raise ParserError(f"max_link_capacity must be integer in line'{line}'")
+        if max_cap <= 0:
+            raise ParserError(f"max_link_capacity must be positive in line '{line}'")
+
+        self.data["connections"].append({
+            "from": a,
+            "to": b,
+            "max_link_capacity": max_cap,
+        })
+
+    def parse(self, file: str) -> Dict[str, Any]:
+        no_conn_flag = True
+        lines = self.cleanlines(self.readfile(file))
 
         if not lines:
             raise ParserError("empty file")
 
-        nb = self.parse_nb_drones(lines[0])
-        print("nb_drones:", nb)
+        self.parse_nb_drones(lines[0])
+
+        for line in lines[1:]:
+            if line.startswith("start_hub:"):
+                self.parse_zone(line, "start_hub")
+            elif line.startswith("end_hub:"):
+                self.parse_zone(line, "end_hub")
+            elif line.startswith("hub:"):
+                self.parse_zone(line, "hub")
+            elif line.startswith("connection:"):
+                no_conn_flag = False
+                self.parse_connection(line)
+            elif line.startswith("nb_drones:"):
+                raise ParserError(f"duplicate nb drones in '{line}'")
+            else:
+                raise ParserError(f"unknown instruction: '{line}'")
+        
+        if no_conn_flag:
+            raise ParserError("connection missing")
+
+        if self.data["start"] is None or self.data["end"] is None:
+            raise ParserError("start_hub or end_hub missing")
+
+        return self.data
