@@ -1,4 +1,4 @@
-nb_drones: 12
+Nb_drones: 49994
 
 start_hub: start -10 -10 [zone=Normal]
 

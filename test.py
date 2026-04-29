@@ -13,11 +13,3 @@
 
 # print(searchInsert([1,4,2]))
 
-
-
-def detecteven(n):
-    if n%2 == 0:
-        print(n, "3adad jawji")
-    else:
-        print(n, "3adad fardi")
-detecteven(15)

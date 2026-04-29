@@ -54,7 +54,7 @@ class Parser:
             return cleaned
 
     def parse_nb_drones(self, line: str) -> None:
-        if not line.startswith("nb_drones"):
+        if not line.lower().startswith("nb_drones"):
             raise ParserError("first line must define 'nb_drones'")
         try:
             splt_nb_drones = line.split(":")
@@ -89,10 +89,10 @@ class Parser:
                 raise ParserError(f"invalid metadata item: '{item}'")
             key, value = item.split("=", 1)
             if conn_or_hub == "hub":
-                if key not in tags_hub:
+                if key.lower() not in tags_hub:
                     raise ParserError(f"invalid metadata in '{content}'")
             elif conn_or_hub == "connection":
-                if key != "max_link_capacity":
+                if key.lower() != "max_link_capacity":
                     raise ParserError(f"invalid metadata in 'connection: {content}'")
             if key in metadata.keys():
                 raise ParserError(f"duplicate metadata item in '{content}'")
