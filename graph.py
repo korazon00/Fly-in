@@ -54,6 +54,11 @@ class Connection:
     def is_full(self) -> bool:
         return self.current_usage >= self.max_link_capacity
 
+    def get_other_zone(self, zone: Zone) -> Zone:
+        if zone == zone_a:
+            return zone_b
+        return zone_a
+
 
 class Graph:
     def __init__(self) -> None:
@@ -62,4 +67,57 @@ class Graph:
         start_zone: Optional[Zone] = None
         end_zone: Optional[Zone] = None
         nb_drones: int = 0
+        self.adjacency: Dict[str, List[Connection]] = {}
         
+    def add_zone(self, zone: Zone) -> None:
+        self.zones[zone.name] = zone
+        self.adjacency[zone.name] = []
+
+    def add_connection(self, connection: Connection) -> None:
+        self.connections.append(connection)
+        self.adjacency[connection.zone_a.name].append(connection)
+        self.adjacency[connection.zone_b.name].append(connection)
+
+    def get_neighbors(self, zone: Zone) -> List[Zone]:
+        neighbors = []
+        for conn in self.adjacency[zone.name]:
+            nbr = conn.get_other_zone(zone):
+            if not nbr.is_blocked():
+                neighbors.append(nbr)
+        return neighbors
+
+
+class Creator:
+    def __init__(self, data: Dict[str,Any]) -> None:
+        self.data: Dict[str,Any] = data
+        self.graph: Graph = Graph()
+        self.graph.nb_drones: int = data["nb_drones"]
+    
+    
+    def build_graph(self, data: Dict[str, Any]) -> Graph:
+
+        for name, zone_data in data["zones"].items():
+            zone = Zone(
+                name=zone_data["name"],
+                x=zone_data["x"],
+                y=zone_data["y"],
+                zone_type=ZoneType(zone_data["zone"]),
+                max_drones=zone_data["max_drones"],
+                color=zone_data["color"]
+                )
+            graph.add_zone(zone)
+
+        graph.start = graph.zones[data["start"]["name"]]
+        graph.end = graph.zones[data["end"]["name"]]
+
+        for conn_data in data["connections"]:
+            zone_a = graph.zones[conn_data["from"]]
+            zone_b = graph.zones[conn_data["to"]]
+            connection = Connection(
+                zone_a=zone_a,
+                zone_b=zone_b,
+                max_link_capacity=conn_data["max_link_capacity"]
+            )
+            graph.add_connection(connection)
+
+        return graph
