@@ -21,20 +21,20 @@ class Dijkstra:
         heap: List[Tuple[int, str]] = []
         heapq.heappush(heap, (0, start.name))
 
-        vesited: set[str] = set()
+        visited: set[str] = set()
 
         while heap:
             cur_cost, cur_name = heapq.heappop(heap)
             cur_zone = self.graph.zones[cur_name]
 
-            if cur_name in vesited:
+            if cur_name in visited:
                 continue
-            vesited.add(cur_name)
+            visited.add(cur_name)
 
             if cur_zone == end:
                 break
-
-            for neighbor in self.graph.get_neighbors(cur_zone):
+            neighbors = self.graph.get_neighbors(cur_zone)
+            for neighbor in neighbors:
                 new_cost = cur_cost + neighbor.movement_cost()
                 if new_cost < costs[neighbor.name]:
                     costs[neighbor.name] = new_cost
@@ -44,10 +44,10 @@ class Dijkstra:
         def recreate_path(came_from: Dict[str, Optional[str]],
                       start: Zone,
                       end: Zone) -> Optional[List[Zone]]:
-        
+
             if not end.name in came_from:
                 return None
-            
+
             path = []
             current = end.name
             while current is not None:

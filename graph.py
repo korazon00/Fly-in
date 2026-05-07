@@ -37,7 +37,9 @@ class Zone:
         if self.zone_type == ZoneType.RESTRICTED:
             return 2
         return 1
-    
+    def __repr__(self):
+        return f"zone ({self.name})"
+
 
 class Connection:
     def __init__(
