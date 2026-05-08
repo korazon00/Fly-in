@@ -58,7 +58,6 @@ class Dijkstra:
 
             if path[0] != start.name:
                 return None
-
             return path
 
         return recreate_path(came_from, start, end)
@@ -69,14 +68,10 @@ class Dijkstra:
 
         while True:
             path = self.find_path(self.graph.start_zone, self.graph.end_zone)
-            if self.is_dup(path,paths):
+            if path in paths:
                 break
-            for zone in path:
-                self.costs[zone] *= 10
+            self.graph.new_cost(path)
 
             paths.append(path)
         return paths
-            
 
-    def is_dup(self, path, paths) -> bool:
-        return (path in paths)

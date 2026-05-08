@@ -26,6 +26,7 @@ class Zone:
         self.max_drones = max_drones
         self.color = color
         self.current_drones: int = 0
+        self.sec_cost: int = 0
 
     def is_blocked(self) -> bool:
         return self.zone_type == ZoneType.BLOCKED
@@ -35,8 +36,11 @@ class Zone:
 
     def movement_cost(self) -> int:
         if self.zone_type == ZoneType.RESTRICTED:
-            return 2
-        return 1
+            base_cost = 2
+        else:
+            base_cost = 1
+        return base_cost + self.sec_cost
+
     def __repr__(self):
         return f"zone ({self.name})"
 
@@ -87,6 +91,12 @@ class Graph:
             if not nbr.is_blocked():
                 neighbors.append(nbr)
         return neighbors
+
+    def new_cost(self, path: List[str]):
+        for zone in path:
+            if zone == self.start_zone.name or zone == self.end_zone.name:
+                continue
+            self.zones[zone].sec_cost += 10
 
 
 class Creator:
