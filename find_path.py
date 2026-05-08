@@ -7,13 +7,13 @@ from graph import Graph, Zone
 class Dijkstra:
     def __init__(self, graph: Graph) -> None:
         self.graph = graph
+        self.costs: Dict[str, int] = {}
 
     def find_path(self, start: Zone, end: Zone) -> Optional[List[Zone]]:
 
-        costs: Dict[str, int] = {}
         for zone_name in self.graph.zones.keys():
-            costs[zone_name] = float("inf")
-        costs[start.name] = 0
+            self.costs[zone_name] = float("inf")
+        self.costs[start.name] = 0
 
         came_from: Dict[str, Optional[str]] = {}
         came_from[start.name] = None
@@ -36,8 +36,8 @@ class Dijkstra:
             neighbors = self.graph.get_neighbors(cur_zone)
             for neighbor in neighbors:
                 new_cost = cur_cost + neighbor.movement_cost()
-                if new_cost < costs[neighbor.name]:
-                    costs[neighbor.name] = new_cost
+                if new_cost < self.costs[neighbor.name]:
+                    self.costs[neighbor.name] = new_cost
                     came_from[neighbor.name] = cur_name
                     heapq.heappush(heap, (new_cost, neighbor.name))
         
@@ -62,3 +62,21 @@ class Dijkstra:
             return path
 
         return recreate_path(came_from, start, end)
+
+
+    def find_paths(self) -> List[List[str]]:
+        paths: List[List[str]] = []
+
+        while True:
+            path = self.find_path(self.graph.start_zone, self.graph.end_zone)
+            if self.is_dup(path,paths):
+                break
+            for zone in path:
+                self.costs[zone] *= 10
+
+            paths.append(path)
+        return paths
+            
+
+    def is_dup(self, path, paths) -> bool:
+        return (path in paths)

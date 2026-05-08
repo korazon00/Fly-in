@@ -16,3 +16,4 @@ class Simulation:
         self.graph: Graph = graph
         self.drones: List[Drone]
         self.paths: List[List[Zone]]
+        
