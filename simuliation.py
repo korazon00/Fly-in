@@ -4,16 +4,81 @@ from graph import Zone, Graph
 
 
 class Drone:
-    def __init__(self, id: int) -> None:
+    def __init__(self, id: int, path: List) -> None:
         self.id: int = id
+        self.path: List = path
         self.position: int
-        self.path: List[Zone]
         self.is_finish: bool = False
+
+    def current_zone(self) -> Zone:
+        return self.path[self.position]
+    
+    def next_zone(self) -> Zone | None:
+        if self.position + 1 >= len(self.path):
+            return None
+        return self.path[self.position + 1]
 
 
 class Simulation:
     def __init__(self, graph: Graph) -> None:
         self.graph: Graph = graph
-        self.drones: List[Drone]
+        self.turns: int = 0
         self.paths: List[List[Zone]]
-        
+        self.drones: List[Drone]
+
+        for i in range(self.graph.nb_drones):
+            path = self.paths[i % len(self.paths)]
+            drone = Drone(i + 1, path)
+            self.drones += drone
+
+
+    def move(self) -> bool:
+        moved = False
+        self.turns += 1
+
+        for drone in self.drones:
+            if drone.is_finish:
+                continue
+
+            curr = drone.current_zone()
+            next = drone.next_zone()
+
+            if next is None:
+                drone.is_finish = True
+                continue
+
+            conn = self.graph.get_connection(curr, next)
+            if conn is None:
+                continue
+
+            #chorot bash n7arak drone
+            if next.is_full() or conn.is_full():
+                continue
+
+            #ta7arokat w dakchi
+            curr.current_drones -= 1
+            next.current_drones += 1
+
+            conn.current_usage += 1
+            drone.position += 1
+            moved = True
+
+            #wach drone wslat
+            if next == self.graph.end_zone:
+                drone.is_finish = True
+
+        for conn in self.graph.connections:
+            conn.current_usage = 0
+
+        return moved
+    
+    def print_drones_movment(self) -> None:
+        print(f"turn: {self.turns}")
+        for drone in self.drones:
+            print(f"D{drone.id}-{drone.current_zone()}",end=" ")
+
+
+    def run(slef):
+        while True:
+            if self.move():
+                ...

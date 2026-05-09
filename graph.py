@@ -41,8 +41,8 @@ class Zone:
             base_cost = 1
         return base_cost + self.sec_cost
 
-    def __repr__(self):
-        return f"zone ({self.name})"
+    # def __repr__(self):
+    #     return f"zone ({self.name})"
 
 
 class Connection:
@@ -91,6 +91,12 @@ class Graph:
             if not nbr.is_blocked():
                 neighbors.append(nbr)
         return neighbors
+    
+    def get_connection(self, a: Zone, b: Zone) -> Optional[Connection]:
+        for conn in self.adjacency[a.name]:
+            if conn.get_other_zone(a) == b:
+                return conn
+        return None
 
     def new_cost(self, path: List[str]):
         for zone in path:

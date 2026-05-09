@@ -15,16 +15,7 @@ print(graph.nb_drones)
 
 dijkstra = Dijkstra(graph)
 paths = dijkstra.find_paths()
-print (paths)
+pprint (paths)
 
-
-# path = dijkstra.find_path(graph.start_zone, graph.end_zone)
-# if path is None:
-#     print("No path found!")
-# else:
-#     print("Path found:")
-#     for zone in path:
-#         print(f"  -> {zone}") #(cost: {zone.movement_cost()})")
-    
 # except Exception as e:
 #     print(e)
