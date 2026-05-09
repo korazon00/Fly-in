@@ -7,7 +7,7 @@ class Drone:
     def __init__(self, id: int, path: List) -> None:
         self.id: int = id
         self.path: List = path
-        self.position: int
+        self.position: int = 0
         self.is_finish: bool = False
 
     def current_zone(self) -> Zone:
@@ -23,13 +23,13 @@ class Simulation:
     def __init__(self, graph: Graph) -> None:
         self.graph: Graph = graph
         self.turns: int = 0
-        self.paths: List[List[Zone]]
-        self.drones: List[Drone]
+        self.paths: List[List[Zone]] = []
+        self.drones: List[Drone] = []
 
         for i in range(self.graph.nb_drones):
             path = self.paths[i % len(self.paths)]
             drone = Drone(i + 1, path)
-            self.drones += drone
+            self.drones.append(drone)
 
 
     def move(self) -> bool:
@@ -78,7 +78,9 @@ class Simulation:
             print(f"D{drone.id}-{drone.current_zone()}",end=" ")
 
 
-    def run(slef):
+    def run(self):
         while True:
-            if self.move():
-                ...
+            moved = self.move()
+            
+            if not moved:
+                break
