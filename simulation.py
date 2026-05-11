@@ -20,10 +20,10 @@ class Drone:
 
 
 class Simulation:
-    def __init__(self, graph: Graph) -> None:
+    def __init__(self, graph: Graph, paths: List[List[Zone]]) -> None:
         self.graph: Graph = graph
         self.turns: int = 0
-        self.paths: List[List[Zone]] = []
+        self.paths: List[List[Zone]] = paths
         self.drones: List[Drone] = []
 
         for i in range(self.graph.nb_drones):
@@ -75,12 +75,14 @@ class Simulation:
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
-            print(f"D{drone.id}-{drone.current_zone()}",end=" ")
-
+            print(f"D{drone.id}-{drone.current_zone().name}")
 
     def run(self):
-        while True:
+        while not all(d.is_finish for d in self.drones):
             moved = self.move()
-            
+            self.print_drones_movment()
             if not moved:
+                print("Error: deadlock detected!")
                 break
+
+   
