@@ -12,7 +12,7 @@ class Drone:
 
     def current_zone(self) -> Zone:
         return self.path[self.position]
-    
+
     def next_zone(self) -> Zone | None:
         if self.position + 1 >= len(self.path):
             return None
@@ -75,8 +75,8 @@ class Simulation:
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
-            if drone.next_zone():
-                print(f"D{drone.id}-{drone.next_zone().name}")
+            if drone.current_zone():
+                print(f"D{drone.id}-{drone.current_zone().name}")
 
     def run(self):
         while not all(d.is_finish for d in self.drones):
