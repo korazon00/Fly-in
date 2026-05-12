@@ -11,4 +11,5 @@ connection: start-junction
 connection: junction-path_a
 connection: junction-path_b
 connection: path_a-goal
+connection: start-goal
 connection: path_b-goal
