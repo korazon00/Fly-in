@@ -40,7 +40,7 @@ class Dijkstra:
                     self.costs[neighbor.name] = new_cost
                     came_from[neighbor.name] = cur_name
                     heapq.heappush(heap, (new_cost, neighbor.name))
-        
+
         def recreate_path(came_from: Dict[str, Optional[str]],
                       start: Zone,
                       end: Zone) -> Optional[List[Zone]]:
@@ -71,7 +71,7 @@ class Dijkstra:
             if path in paths:
                 break
             self.graph.new_cost(path)
-
             paths.append(path)
+    
         return paths
 

@@ -75,7 +75,8 @@ class Simulation:
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
-            print(f"D{drone.id}-{drone.current_zone().name}")
+            if drone.next_zone():
+                print(f"D{drone.id}-{drone.next_zone().name}")
 
     def run(self):
         while not all(d.is_finish for d in self.drones):
@@ -85,4 +86,3 @@ class Simulation:
                 print("Error: deadlock detected!")
                 break
 
-   

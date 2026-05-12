@@ -40,9 +40,9 @@ class Zone:
         else:
             base_cost = 1
         return base_cost + self.sec_cost
-
-    # def __repr__(self):
-    #     return f"zone ({self.name})"
+    
+    def __repr__(self):
+        return f"Zone({self.name})"
 
 
 class Connection:

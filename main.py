@@ -22,11 +22,12 @@ for path in paths:
     for zone in path:
         zones_path.append(graph.zones[zone])
     zones_paths.append(zones_path)
+    zones_path = []
 
 simu = Simulation(graph, zones_paths)
 simu.run()
 
-# pprint (zones_paths)
+print (zones_paths)
 
 # except Exception as e:
 #     print(e)
