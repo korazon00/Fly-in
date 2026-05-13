@@ -1,6 +1,6 @@
 
 from typing import List, Dict, Any, Tuple
-from graph import Zone, Graph
+from graph import Zone, Graph, ZoneType
 
 
 class Drone:
@@ -9,6 +9,7 @@ class Drone:
         self.path: List = path
         self.position: int = 0
         self.is_finish: bool = False
+        self.in_conn: bool = False
 
     def current_zone(self) -> Zone:
         return self.path[self.position]
@@ -52,7 +53,22 @@ class Simulation:
                 continue
 
             #chorot bash n7arak drone
-            if next.is_full() or conn.is_full():
+            if (next.is_full() or conn.is_full()) and not drone.in_conn:
+                print("kkkkkk")
+                continue
+
+            #waaa ila kant restricted chno ndiro
+            if next.zone_type.value == ZoneType.RESTRICTED.value:
+                print("----", drone.id ,next)
+                if not drone.in_conn:
+                    print(drone.in_conn)
+                    self.restricted_moves(drone, curr, next, conn)
+                    drone.in_conn = True
+                else:
+                    print("ooooooooooooooooo")
+                    print("pos", drone.position)
+                    conn.current_usage -= 1
+                moved = True
                 continue
 
             #ta7arokat w dakchi
@@ -72,11 +88,20 @@ class Simulation:
 
         return moved
     
+    def restricted_moves(self, drone, curr, next, conn) -> None:
+        curr.current_drones -= 1
+        next.current_drones += 1
+        conn.current_usage += 1
+        drone.in_conn = True
+    
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
             if drone.current_zone():
-                print(f"D{drone.id}-{drone.current_zone().name}")
+                if drone.in_conn:
+                    print(f"D{drone.id}-{drone.current_zone()}-{drone.next_zone()}")
+                else:
+                    print(f"D{drone.id}-{drone.current_zone().name}")
 
     def run(self):
         while not all(d.is_finish for d in self.drones):
