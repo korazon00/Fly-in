@@ -27,7 +27,7 @@ for path in paths:
 simu = Simulation(graph, zones_paths)
 simu.run()
 
-print (zones_paths)
+pprint (zones_paths)
 
 # except Exception as e:
 #     print(e)

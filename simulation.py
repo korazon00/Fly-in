@@ -54,20 +54,17 @@ class Simulation:
 
             #chorot bash n7arak drone
             if (next.is_full() or conn.is_full()) and not drone.in_conn:
-                print("kkkkkk")
                 continue
 
             #waaa ila kant restricted chno ndiro
             if next.zone_type.value == ZoneType.RESTRICTED.value:
-                print("----", drone.id ,next)
                 if not drone.in_conn:
-                    print(drone.in_conn)
                     self.restricted_moves(drone, curr, next, conn)
                     drone.in_conn = True
                 else:
-                    print("ooooooooooooooooo")
-                    print("pos", drone.position)
                     conn.current_usage -= 1
+                    drone.position += 1
+                    drone.in_conn = False
                 moved = True
                 continue
 
@@ -92,8 +89,7 @@ class Simulation:
         curr.current_drones -= 1
         next.current_drones += 1
         conn.current_usage += 1
-        drone.in_conn = True
-    
+
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
@@ -107,6 +103,7 @@ class Simulation:
         while not all(d.is_finish for d in self.drones):
             moved = self.move()
             self.print_drones_movment()
+            print()
             if not moved:
                 print("Error: deadlock detected!")
                 break
