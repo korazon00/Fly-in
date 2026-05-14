@@ -65,6 +65,7 @@ class Simulation:
                     conn.current_usage -= 1
                     drone.position += 1
                     drone.in_conn = False
+                    next.max_drones += 1
                 moved = True
                 continue
 

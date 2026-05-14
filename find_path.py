@@ -19,12 +19,19 @@ class Dijkstra:
         came_from[start.name] = None
 
         heap: List[Tuple[int, str]] = []
-        heapq.heappush(heap, (0, start.name))
+        heapq.heappush(heap, (0, 0, start.name))
 
         visited: set[str] = set()
 
+        best_zone = {
+            "normal": 1,
+            "priority": 0,
+            "blocked": 9,
+            "restricted": 2
+        }
+
         while heap:
-            cur_cost, cur_name = heapq.heappop(heap)
+            cur_cost, _, cur_name = heapq.heappop(heap)
             cur_zone = self.graph.zones[cur_name]
 
             if cur_name in visited:
@@ -39,7 +46,7 @@ class Dijkstra:
                 if new_cost < self.costs[neighbor.name]:
                     self.costs[neighbor.name] = new_cost
                     came_from[neighbor.name] = cur_name
-                    heapq.heappush(heap, (new_cost, neighbor.name))
+                    heapq.heappush(heap, (new_cost, best_zone[neighbor.zone_type.value.lower()], neighbor.name))
 
         def recreate_path(came_from: Dict[str, Optional[str]],
                       start: Zone,

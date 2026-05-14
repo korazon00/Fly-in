@@ -7,7 +7,6 @@ start_hub: start 0 0 [color=green max_drones=15]
 hub: dist_gate1 1 -1 [color=orange]
 hub: dist_gate2 1 1 [color=orange]
 hub: dist_gate3 1 0 [color=orange]
-
 # Layer 2: Dead end maze with loops
 hub: maze_trap1 1 2 [color=red]
 hub: maze_trap2 2 2 [color=red max_drones=3]
