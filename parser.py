@@ -1,5 +1,4 @@
 from typing import List, Dict, Any, Tuple
-from enum import Enum
 from webcolors import name_to_hex
 
 class ParserError(Exception):
@@ -151,6 +150,8 @@ class Parser:
                 raise ParserError("multiple start_hub defined")
             if name in self.data["zones"]:
                 raise ParserError(f"duplicate zone: {name}")
+            if zone_type.lower() == "blocked":
+                raise ParserError("start_zone doesn't have to be a blocked zone")
             self.data["start"] = zone
             self.data["zones"][name] = zone
 
@@ -159,6 +160,8 @@ class Parser:
                 raise ParserError("multiple end_hub defined")
             if name in self.data["zones"]:
                 raise ParserError(f"duplicate zone: {name}")
+            if zone_type.lower() == "blocked":
+                raise ParserError("end_zone doesn't have to be a blocked zone")
             self.data["end"] = zone
             self.data["zones"][name] = zone
 
