@@ -1,7 +1,7 @@
 
 from typing import List, Dict, Any, Tuple
 from graph import Zone, Graph, ZoneType
-from rich import print
+# from rich import print
 
 
 class Drone:
@@ -74,6 +74,8 @@ class Simulation:
                     drone.in_conn = False
                     next.max_drones += 1
                     drone.in_res_zone = True
+                    if next == self.graph.end_zone:
+                        drone.is_finish = True
                 moved = True
                 continue
 

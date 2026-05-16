@@ -1,6 +1,11 @@
 
 from rich import print
-none = None
+from rich_gradient import Gradient
+
+print(Gradient("Rainbow Text"))
+
+
+none = 'white'
 print(f"[{none}]]Red[/{none}]")
 print("[green]Green[/green]")
 print("[blue]Blue[/blue]")
