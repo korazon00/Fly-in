@@ -27,6 +27,7 @@ class Zone:
         self.color = color
         self.current_drones: int = 0
         self.sec_cost: int = 0
+        self.reserved: int = 0
 
     def is_blocked(self) -> bool:
         return self.zone_type == ZoneType.BLOCKED

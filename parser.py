@@ -14,7 +14,8 @@ class Parser:
             "zones": {},
             "connections": []
         }
-        self.list_of_con: List[Tuple[int, int]] = []
+        self.list_of_con: List[Tuple[str, str]] = []
+        self.coordinates_of_s_and_e: List[Tuple[int, int]] = []
 
     def readfile(self, file: str) -> List[str]:
         try:
@@ -102,6 +103,11 @@ class Parser:
         try:
             x = int(parts[1])
             y = int(parts[2])
+            if (x, y) in self.coordinates_of_s_and_e:
+                raise ParserError ("The zones coordinates will always be "
+                                    "a unique start and a unique end zone")
+            if zone_role in ('start_hub', 'end_hub'):
+                self.coordinates_of_s_and_e.append((x, y))
         except ValueError:
             raise ParserError("zone coordinates must be integers")
 
@@ -118,15 +124,12 @@ class Parser:
                 raise ParserError("max_drones must be positive")
         except ValueError:
             raise ParserError("max_drones must be integer")
-        
+
         color = meta.get("color")
-        if color:
+        if color and color.lower() != "rainbow":
             try:
                 name_to_hex(color)
             except ValueError:
-                if color.lower() == "rainbow":
-                    pass
-                else:
                     raise ParserError(f"the '{color}' is not valid color")
             if " " in color:
                 raise ParserError("color name must be a single word")

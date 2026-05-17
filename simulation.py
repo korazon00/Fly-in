@@ -1,7 +1,8 @@
 
 from typing import List, Dict, Any, Tuple
 from graph import Zone, Graph, ZoneType
-# from rich import print
+from webcolors import name_to_hex
+from rich import print
 
 
 class Drone:
@@ -11,7 +12,6 @@ class Drone:
         self.position: int = 0
         self.is_finish: bool = False
         self.in_conn: bool = False
-        self.in_res_zone: bool = False
 
     def current_zone(self) -> Zone:
         return self.path[self.position]
@@ -54,10 +54,6 @@ class Simulation:
             if conn is None:
                 continue
 
-            if drone.in_res_zone:
-                curr.max_drones -= 1
-                drone.in_res_zone = False
-
             #chorot bash n7arak drone
             if (conn.is_full() or next.is_full()) and not drone.in_conn:
                 continue
@@ -67,13 +63,13 @@ class Simulation:
                 if not drone.in_conn:
                     self.restricted_moves(curr, next, conn)
                     drone.in_conn = True
+                    moved = True
+                    continue
 
                 else:
                     conn.current_usage -= 1
                     drone.position += 1
                     drone.in_conn = False
-                    next.max_drones += 1
-                    drone.in_res_zone = True
                     if next == self.graph.end_zone:
                         drone.is_finish = True
                 moved = True
@@ -90,7 +86,7 @@ class Simulation:
             #wach drone wslat
             if next == self.graph.end_zone:
                 drone.is_finish = True
-
+    
         for conn in self.graph.connections:
             conn.current_usage = 0
 
@@ -101,14 +97,26 @@ class Simulation:
         next.current_drones += 1
         conn.current_usage += 1
 
+
     def print_drones_movment(self) -> None:
         print(f"turn: {self.turns}")
         for drone in self.drones:
+            curr = drone.current_zone()
+            next_zone = drone.next_zone()
+            if not curr.color or curr.color.lower() == "rainbow":
+                color = "white"
+            else:
+                color = name_to_hex(curr.color)
+            if next_zone:
+                if not next_zone.color or next_zone.color.lower() == "rainbow":
+                    n_color = "white"
+                else:
+                    n_color = name_to_hex(next_zone.color)
             if drone.current_zone():
                 if drone.in_conn:
-                    print(f"D{drone.id}-{drone.current_zone()}-{drone.next_zone()}")
+                    print(f"D{drone.id}-[{color}]{curr.name}[/{color}]-[{n_color}]{next_zone.name}[/{n_color}]")
                 else:
-                    print(f"D{drone.id}-{drone.current_zone().name}")
+                    print(f"D{drone.id}-[{color}]{curr.name}[/{color}]")
 
     def run(self):
         while not all(d.is_finish for d in self.drones):
