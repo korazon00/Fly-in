@@ -1,15 +1,15 @@
+from rich.console import Console
+from rich.text import Text
 
-from rich import print
-from rich_gradient import Gradient
+console = Console()
 
-print(Gradient("Rainbow Text"))
+text = Text()
 
+colors = ["red", "yellow", "green", "cyan", "blue", "magenta"]
 
-none = 'white'
-print(f"[ff0000]Red[/ff0000]")
-print("[green]Green[/green]")
-print("[blue]Blue[/blue]")
-print("[yellow]Yellow[/yellow]")
-print("[magenta]Magenta[/magenta]")
-print("[cyan]Cyan[/cyan]")
-print()
+message = "RAINBOW"
+
+for i, char in enumerate(message):
+    text.append(char, style=colors[i % len(colors)])
+
+console.print(text)

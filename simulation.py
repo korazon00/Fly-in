@@ -35,8 +35,8 @@ class Simulation:
             self.drones.append(drone)
 
 
-    def move(self) -> bool:
-        moved = False
+    def move(self) -> List[Drone]:
+        moved_drones: List[Drone] = []
         self.turns += 1
 
         for drone in self.drones:
@@ -63,7 +63,7 @@ class Simulation:
                 if not drone.in_conn:
                     self.restricted_moves(curr, next, conn)
                     drone.in_conn = True
-                    moved = True
+                    moved_drones.append(drone)
                     continue
 
                 else:
@@ -72,8 +72,8 @@ class Simulation:
                     drone.in_conn = False
                     if next == self.graph.end_zone:
                         drone.is_finish = True
-                moved = True
-                continue
+                    moved_drones.append(drone)
+                    continue
 
             #ta7arokat w dakchi
             curr.current_drones -= 1
@@ -81,7 +81,7 @@ class Simulation:
 
             conn.current_usage += 1
             drone.position += 1
-            moved = True
+            moved_drones.append(drone)
 
             #wach drone wslat
             if next == self.graph.end_zone:
@@ -90,40 +90,65 @@ class Simulation:
         for conn in self.graph.connections:
             conn.current_usage = 0
 
-        return moved
+        return moved_drones
     
     def restricted_moves(self, curr, next, conn) -> None:
         curr.current_drones -= 1
         next.current_drones += 1
         conn.current_usage += 1
 
+    def print_rainbow(self, name: str) -> str:
+        colors = ["red", "yellow", "green", "cyan", "blue", "magenta"]
+        rainbow = ""
+        for i, char in enumerate(name):
+            rainbow += f"[{colors[i % len(colors)]}]{char}[/{colors[i % len(colors)]}]"
+        return rainbow
+    
+    def print_color(self, drone: Drone) -> str:
+        name_drone = drone.name
+        if not drone.color:
+            color = "white"
+        elif drone.color.lower() == "rainbow":
+            name_drone = self.print_rainbow(drone.name)
+        else:
+            color = name_to_hex(drone.color)
+            name_drone = f"[{color}]{drone.name}[/{color}]"
+        return name_drone
 
-    def print_drones_movment(self) -> None:
+    def print_drones_movment(self, moved_drones) -> None:
         print(f"turn: {self.turns}")
-        for drone in self.drones:
+        for drone in moved_drones:
             curr = drone.current_zone()
             next_zone = drone.next_zone()
-            if not curr.color or curr.color.lower() == "rainbow":
-                color = "white"
-            else:
-                color = name_to_hex(curr.color)
+            if drone:
+                name_of_drone = self.print_color(curr)
             if next_zone:
-                if not next_zone.color or next_zone.color.lower() == "rainbow":
-                    n_color = "white"
-                else:
-                    n_color = name_to_hex(next_zone.color)
+                name_of_next = self.print_color(next_zone)
+
+
+
+            # if not curr.color:
+            #     color = "white"
+            # elif curr.color.lower() == "rainbow":
+            #     color = self.print_rainbow(curr.name)
+            #     print("rainbow:::::", color, ";;;;;")
+            # else:
+            #     color = name_to_hex(curr.color)
+            # if next_zone:
+            #     if not next_zone.color or next_zone.color.lower() == "rainbow":
+            #         n_color = "white"
+            #     else:
+            #         n_color = name_to_hex(next_zone.color)
             if drone.current_zone():
                 if drone.in_conn:
-                    print(f"D{drone.id}-[{color}]{curr.name}[/{color}]-[{n_color}]{next_zone.name}[/{n_color}]")
+                    print(f"D{drone.id}-{name_of_drone}-{name_of_next}", end=" ")
                 else:
-                    print(f"D{drone.id}-[{color}]{curr.name}[/{color}]")
+                    print(f"D{drone.id}-{name_of_drone}", end=" ")
+        print()
+        print()
 
     def run(self):
         while not all(d.is_finish for d in self.drones):
-            moved = self.move()
-            self.print_drones_movment()
-            print()
-            if not moved:
-                print("Error: deadlock detected!")
-                break
+            moved_drones = self.move()
+            self.print_drones_movment(moved_drones)
 

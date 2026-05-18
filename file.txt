@@ -3,11 +3,11 @@
 nb_drones: 2
 start_hub: start 1 0 
 
-hub: waypoint1 0 2 [max_drones=2 zone=priority]
+hub: waypoint1 0 2 [max_drones=2 zone=priority color=Orange]
 
-hub: waypoint2 0 2 [max_drones=2 zone=normal]
+hub: waypoint2 0 2 [max_drones=2 zone=normal color=yellow]
 
-hub: waypoint3 2 0 [max_drones=2]
+hub: waypoint3 2 0 [max_drones=2  color=rainbow]
 
 end_hub: goal 0 0 
 
