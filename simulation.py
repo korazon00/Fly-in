@@ -125,20 +125,6 @@ class Simulation:
             if next_zone:
                 name_of_next = self.print_color(next_zone)
 
-
-
-            # if not curr.color:
-            #     color = "white"
-            # elif curr.color.lower() == "rainbow":
-            #     color = self.print_rainbow(curr.name)
-            #     print("rainbow:::::", color, ";;;;;")
-            # else:
-            #     color = name_to_hex(curr.color)
-            # if next_zone:
-            #     if not next_zone.color or next_zone.color.lower() == "rainbow":
-            #         n_color = "white"
-            #     else:
-            #         n_color = name_to_hex(next_zone.color)
             if drone.current_zone():
                 if drone.in_conn:
                     print(f"D{drone.id}-{name_of_drone}-{name_of_next}", end=" ")
@@ -151,4 +137,3 @@ class Simulation:
         while not all(d.is_finish for d in self.drones):
             moved_drones = self.move()
             self.print_drones_movment(moved_drones)
-

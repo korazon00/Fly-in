@@ -28,5 +28,5 @@ try:
 
     pprint (zones_paths)
 
-except Exception as e:
+except (Exception, KeyboardInterrupt) as e:
     print(e)
