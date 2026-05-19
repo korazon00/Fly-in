@@ -34,7 +34,6 @@ class Simulation:
             drone = Drone(i + 1, path)
             self.drones.append(drone)
 
-
     def move(self) -> List[Drone]:
         moved_drones: List[Drone] = []
         self.turns += 1
@@ -54,11 +53,9 @@ class Simulation:
             if conn is None:
                 continue
 
-            #chorot bash n7arak drone
             if (conn.is_full() or next.is_full()) and not drone.in_conn:
                 continue
 
-            #waaa ila kant restricted chno ndiro
             if next.zone_type.value == ZoneType.RESTRICTED.value:
                 if not drone.in_conn:
                     self.restricted_moves(curr, next, conn)
@@ -75,7 +72,6 @@ class Simulation:
                     moved_drones.append(drone)
                     continue
 
-            #ta7arokat w dakchi
             curr.current_drones -= 1
             next.current_drones += 1
 
@@ -83,15 +79,14 @@ class Simulation:
             drone.position += 1
             moved_drones.append(drone)
 
-            #wach drone wslat
             if next == self.graph.end_zone:
                 drone.is_finish = True
-    
+
         for conn in self.graph.connections:
             conn.current_usage = 0
 
         return moved_drones
-    
+
     def restricted_moves(self, curr, next, conn) -> None:
         curr.current_drones -= 1
         next.current_drones += 1
@@ -101,9 +96,10 @@ class Simulation:
         colors = ["red", "yellow", "green", "cyan", "blue", "magenta"]
         rainbow = ""
         for i, char in enumerate(name):
-            rainbow += f"[{colors[i % len(colors)]}]{char}[/{colors[i % len(colors)]}]"
+            rainbow += (f"[{colors[i % len(colors)]}]"
+                        f"{char}[/{colors[i % len(colors)]}]")
         return rainbow
-    
+
     def print_color(self, drone: Drone) -> str:
         name_drone = drone.name
         if not drone.color:
@@ -127,7 +123,8 @@ class Simulation:
 
             if drone.current_zone():
                 if drone.in_conn:
-                    print(f"D{drone.id}-{name_of_drone}-{name_of_next}", end=" ")
+                    print(f"D{drone.id}-{name_of_drone}-"
+                          f"{name_of_next}", end=" ")
                 else:
                     print(f"D{drone.id}-{name_of_drone}", end=" ")
         print()

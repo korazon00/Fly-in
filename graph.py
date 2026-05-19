@@ -2,6 +2,7 @@
 from enum import Enum
 from typing import Optional, Dict, List, Any
 
+
 class ZoneType(Enum):
     NORMAL = "normal"
     BLOCKED = "blocked"
@@ -31,7 +32,7 @@ class Zone:
 
     def is_blocked(self) -> bool:
         return self.zone_type == ZoneType.BLOCKED
-    
+
     def is_full(self) -> bool:
         return self.current_drones >= self.max_drones
 
@@ -41,9 +42,6 @@ class Zone:
         else:
             base_cost = 1
         return base_cost + self.sec_cost
-    
-    def __repr__(self):
-        return f"Zone({self.name})"
 
 
 class Connection:
@@ -52,7 +50,7 @@ class Connection:
         zone_a: Zone,
         zone_b: Zone,
         max_link_capacity: int = 1
-        ) -> None:
+    ) -> None:
         self.zone_a = zone_a
         self.zone_b = zone_b
         self.max_link_capacity = max_link_capacity
@@ -75,7 +73,7 @@ class Graph:
         self.end_zone: Optional[Zone] = None
         self.nb_drones: int = 0
         self.adjacency: Dict[str, List[Connection]] = {}
-        
+
     def add_zone(self, zone: Zone) -> None:
         self.zones[zone.name] = zone
         self.adjacency[zone.name] = []
@@ -92,7 +90,7 @@ class Graph:
             if not nbr.is_blocked():
                 neighbors.append(nbr)
         return neighbors
-    
+
     def get_connection(self, a: Zone, b: Zone) -> Optional[Connection]:
         for conn in self.adjacency[a.name]:
             if conn.get_other_zone(a) == b:
@@ -107,8 +105,8 @@ class Graph:
 
 
 class Creator:
-    def __init__(self, data: Dict[str,Any]) -> None:
-        self.data: Dict[str,Any] = data
+    def __init__(self, data: Dict[str, Any]) -> None:
+        self.data: Dict[str, Any] = data
         self.graph: Graph = Graph()
         self.graph.nb_drones = data["nb_drones"]
 

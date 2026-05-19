@@ -191,7 +191,7 @@ class Parser:
 
     def parse_connection(self, line: str) -> None:
         content = line[len("connection:"):].strip()
-        main, meta = self.split_metadata(content, "connection")
+        main, meta = self.split_metadata(content, "connection", line)
 
         if "-" not in main:
             raise ParserError(f"invalid connection syntax in line: '{line}'")

@@ -1,12 +1,13 @@
 
 from parser import Parser
 from graph import Creator
-from pprint import pprint
 from find_path import Dijkstra
 from simulation import Simulation
 import sys
 
 try:
+    if len(sys.argv) != 2:
+        raise ValueError("map file missing")
     file = sys.argv[1]
     parser = Parser()
     data = parser.parse(file)
@@ -26,7 +27,6 @@ try:
     simu = Simulation(graph, zones_paths)
     simu.run()
 
-    pprint (zones_paths)
 
 except (Exception, KeyboardInterrupt) as e:
     print(e)
