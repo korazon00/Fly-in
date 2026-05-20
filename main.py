@@ -4,7 +4,10 @@ from graph import Creator
 from find_path import Dijkstra
 from simulation import Simulation
 import sys
+import os
 
+
+print(sys.prefix)
 try:
     if len(sys.argv) != 2:
         raise ValueError("map file missing")

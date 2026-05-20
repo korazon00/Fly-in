@@ -5,12 +5,13 @@ start_hub: start 0 1
 
 hub: waypoint1 0 2 [max_drones=3 zone=restricted]
 
-hub: waypoint2 3 1 [max_drones=2 zone=restricted color=red]
+hub: waypoint3 3 1 [max_drones=2 zone=restricted color=red]
 
-hub: waypoint3 2 0 [max_drones=2]
+hub: waypoint2 2 0 [max_drones=2]
 
 end_hub: goal 2 1
 
 
+connection: start-waypoint1
 connection: waypoint1-waypoint3
 connection: waypoint3-goal
