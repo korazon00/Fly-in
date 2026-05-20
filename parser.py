@@ -74,7 +74,7 @@ class Parser:
         main, meta = content.split("[", 1)
         meta = meta[:-1]
 
-        metadata = {}
+        metadata: Dict[str, str] = {}
         for item in meta.split():
             if item.count("=") != 1:
                 raise ParserError(f"invalid metadata item: '{item}' "

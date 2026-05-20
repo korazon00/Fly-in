@@ -97,7 +97,9 @@ class Graph:
                 return conn
         return None
 
-    def new_cost(self, path: List[str]):
+    def new_cost(self, path: List[str]) -> None:
+        if self.start_zone is None or self.end_zone is None:
+            return
         for zone in path:
             if zone == self.start_zone.name or zone == self.end_zone.name:
                 continue
