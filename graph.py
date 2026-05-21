@@ -6,7 +6,7 @@ from typing import Optional, Dict, List, Any
 class ZoneType(Enum):
     """
     Enumeration of possible zone types in the drone network.
- 
+
     Attributes:
         NORMAL: Standard zone, costs 1 turn to enter.
         BLOCKED: Inaccessible zone, drones cannot enter.
@@ -22,7 +22,6 @@ class ZoneType(Enum):
 class Zone:
     """
     Represents a single zone (node) in the drone network graph.
-     
     Attributes:
         name: Unique identifier for the zone.
         x: X coordinate of the zone on the map.
@@ -44,7 +43,7 @@ class Zone:
     ) -> None:
         """
         Initializes a Zone with its properties.
- 
+
         Args:
             name: Unique name of the zone. Cannot contain dashes or spaces.
             x: Integer X coordinate on the map.
@@ -65,7 +64,7 @@ class Zone:
     def is_blocked(self) -> bool:
         """
         Checks if this zone is blocked and inaccessible to drones.
- 
+
         Returns:
             True if the zone type is BLOCKED, False otherwise.
         """
@@ -74,7 +73,7 @@ class Zone:
     def is_full(self) -> bool:
         """
         Checks if this zone has reached its maximum drone capacity.
- 
+
         Returns:
             True if current_drones >= max_drones, False otherwise.
         """
@@ -114,12 +113,12 @@ class Connection:
     ) -> None:
         """
         Initializes a Connection between two zones.
- 
+
         Args:
             zone_a: The first zone of the connection.
             zone_b: The second zone of the connection.
             max_link_capacity: Maximum simultaneous drones allowed.
-                Defaults to 1.
+            Defaults to 1.
         """
         self.zone_a = zone_a
         self.zone_b = zone_b
@@ -129,7 +128,7 @@ class Connection:
     def is_full(self) -> bool:
         """
         Checks if this connection has reached its capacity limit.
- 
+
         Returns:
             True if current_usage >= max_link_capacity, False otherwise.
         """
@@ -138,10 +137,10 @@ class Connection:
     def get_other_zone(self, zone: Zone) -> Zone:
         """
         Returns the zone on the opposite end of this connection.
- 
+
         Args:
             zone: One of the two zones in this connection.
- 
+
         Returns:
             The other zone in this connection.
         """
@@ -153,10 +152,10 @@ class Connection:
 class Graph:
     """
     Represents the full drone network as a graph of zones and connections.
- 
+
     The graph uses an adjacency list for efficient neighbor lookups.
     It tracks all zones, connections, start/end zones, and drone count.
- 
+
     Attributes:
         zones: Dictionary mapping zone name to Zone object.
         connections: List of all Connection objects in the graph.
@@ -178,7 +177,7 @@ class Graph:
     def add_zone(self, zone: Zone) -> None:
         """
         Adds a zone to the graph and initializes its adjacency entry.
- 
+
         Args:
             zone: The Zone object to add to the graph.
         """
@@ -197,12 +196,12 @@ class Graph:
         self.adjacency[connection.zone_b.name].append(connection)
 
     def get_neighbors(self, zone: Zone) -> List[Zone]:
-        
-        """Returns all non-blocked zones directly reachable from a zone.
- 
+        """
+        Returns all non-blocked zones directly reachable from a zone.
+
         Args:
             zone: The Zone to find neighbors for.
- 
+
         Returns:
             List of Zone objects reachable from the given zone.
         """
@@ -216,11 +215,11 @@ class Graph:
     def get_connection(self, a: Zone, b: Zone) -> Optional[Connection]:
         """
         Finds the connection between two specific zones.
- 
+
         Args:
             a: The source zone.
             b: The destination zone.
- 
+
         Returns:
             The Connection object linking zone a and zone b,
             or None if no such connection exists.
@@ -236,7 +235,7 @@ class Graph:
 
         Start and end zones are excluded from the cost increase
         since all drones must pass through them.
- 
+
         Args:
             path: List of zone names representing the path to penalize.
         """
@@ -258,7 +257,7 @@ class Creator:
     """
     def __init__(self, data: Dict[str, Any]) -> None:
         """Initializes the Creator with parsed map data.
- 
+
         Args:
             data: Dictionary containing parsed map data with keys:
                 nb_drones, start, end, zones, and connections.
@@ -274,7 +273,7 @@ class Creator:
         Args:
             data: Dictionary containing parsed map data with keys:
                 nb_drones, start, end, zones, and connections.
- 
+
         Returns:
             A fully constructed Graph object with all zones,
             connections, start/end references, and drone count set.

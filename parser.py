@@ -14,21 +14,19 @@ class Parser:
     Reads a map file line by line, validates each instruction against
     the expected format and constraint rules, and builds a dictionary
     containing all zones, connections, and drone configuration.
- 
+
     The expected file format is:
         nb_drones: <positive_integer>
         start_hub: <name> <x> <y> [metadata]
         end_hub: <name> <x> <y> [metadata]
         hub: <name> <x> <y> [metadata]
         connection: <zone1>-<zone2> [metadata]
- 
+
     Attributes:
         data: Dictionary parsed map data with keys:
-            nb_drones, start, end, zones, and connections.
+        nb_drones, start, end, zones, and connections.
         list_of_con: List of (zone_a, zone_b) tuples tracking
-            already-defined connections to detect duplicates.
-        coordinates_of_s_and_e: List of (x, y) tuples tracking
-            coordinates of start and end zones to ensure uniqueness.
+        already-defined connections to detect duplicates.
     """
     def __init__(self) -> None:
         """Initializes the Parser with empty data structures."""
@@ -40,18 +38,17 @@ class Parser:
             "connections": []
         }
         self.list_of_con: List[Tuple[str, str]] = []
-        self.coordinates_of_s_and_e: List[Tuple[int, int]] = []
 
     def readfile(self, file: str) -> List[str]:
         """
         Reads all lines from a map file.
- 
+
         Args:
             file: Name or path to the map file to read.
- 
+
         Raises:
             ParserError: If the file is not found at the given path.
- 
+
         Returns:
             List of raw strings, one per line including newline characters.
         """
@@ -65,13 +62,13 @@ class Parser:
     def cleanlines(self, lines: List[str]) -> List[str]:
         """
         Strips whitespace, removes empty lines and comments.
- 
+
         Lines starting with '#' are fully removed. Inline comments
         (text after '#' on a non-comment line) are also stripped.
- 
+
         Args:
             lines: Raw list of strings from readfile().
- 
+
         Returns:
             Cleaned list of strings with no empty lines, no comment
             lines, and no inline comment text.
@@ -140,7 +137,7 @@ class Parser:
             ParserError: If metadata brackets are malformed, if a metadata
                 item is missing '=', if a value is empty, if an unknown
                 key is used, or if a key appears more than once.
- 
+
         Returns:
             A tuple of (main_content, metadata_dict) where main_content
             is the string before '[' and metadata_dict maps key strings
@@ -166,7 +163,7 @@ class Parser:
                                   f"in line: '{line}'")
             key, value = item.split("=")
             if not value:
-                raise ParserError("Invalid metadata item '{key}={value}' "
+                raise ParserError(f"Invalid metadata item '{key}={value}' "
                                   f"in line: '{line}'")
             if conn_or_hub == "hub":
                 if key.lower() not in tags_hub:
@@ -183,23 +180,23 @@ class Parser:
     def parse_zone(self, line: str, zone_role: str) -> None:
         """
         Parses and validates a zone definition line.
- 
+
         Handles all three zone roles: 'hub', 'start_hub', and 'end_hub'.
         Validates zone name, coordinates, type, capacity, and color.
         Adds the zone to self.data['zones'] and sets self.data['start']
         or self.data['end'] for the respective roles.
- 
+
         Args:
             line: The full zone definition line, e.g.:
                 'hub: roof1 3 4 [zone=restricted color=red]'
             zone_role: One of 'hub', 'start_hub', or 'end_hub'.
- 
+
         Raises:
             ParserError: If any of the following are invalid:
                 zone name (contains dash or space), coordinates (not integers),
                 duplicate coordinates for start/end zones, unknown zone type,
                 invalid max_drones value, invalid color name, duplicate zone
-                name, multiple start/end definitions, or blocked start/end zone.
+                name, multiple start/end definitions, or blocked start/end zone
         """
 
         prefix = f"{zone_role}:"
@@ -220,30 +217,23 @@ class Parser:
         try:
             x = int(parts[1])
             y = int(parts[2])
-            if (x, y) in self.coordinates_of_s_and_e:
-                raise ParserError("The zones coordinates will always be a "
-                                  "unique start and a unique "
-                                  f"end zone in line: '{line}'")
-            if zone_role in ('start_hub', 'end_hub'):
-                self.coordinates_of_s_and_e.append((x, y))
+
         except ValueError:
             raise ParserError("zone coordinates must be integers "
                               f"in line: '{line}'")
-
         zone_type = meta.get("zone", "normal").lower()
         if zone_type.lower() not in ("normal",
                                      "blocked", "restricted", "priority"):
             raise ParserError(f"invalid zone type: {zone_type} "
                               f"in line: '{line}'")
         try:
-            if zone_role in ('start_hub', 'end_hub'):
-                max_drones = self.data["nb_drones"]
-            else:
-                max_drones = int(meta.get("max_drones", 1))
-
+            max_drones = int(meta.get("max_drones", 1))
             if max_drones <= 0:
                 raise ParserError("max_drones must be positive and "
                                   f"be greater than 0 in line: '{line}'")
+            if zone_role in ('start_hub', 'end_hub'):
+                max_drones = self.data["nb_drones"]
+
         except ValueError:
             raise ParserError(f"max_drones must be integer in line: '{line}'")
 
@@ -252,7 +242,7 @@ class Parser:
             try:
                 name_to_hex(color)
             except ValueError:
-                raise ParserError("the '{color}' is not valid color in "
+                raise ParserError(f"the '{color}' is not valid color in "
                                   f"line: '{line}'")
             if " " in color:
                 raise ParserError("color name must be a single word "
@@ -286,7 +276,7 @@ class Parser:
 
         elif zone_role == "end_hub":
             if self.data["end"]:
-                raise ParserError("multiple end_hub defined")
+                raise ParserError(f"multiple end_hub defined in line:'{line}'")
             if name in self.data["zones"]:
                 raise ParserError(f"duplicate zone: {name} in line: '{line}'")
             if zone_type.lower() == "blocked":
@@ -298,16 +288,16 @@ class Parser:
     def parse_connection(self, line: str) -> None:
         """
         Parses and validates a connection definition line.
- 
+
         Validates that both referenced zones exist, that the connection
         is not a duplicate, that a zone does not connect to itself,
         and that max_link_capacity is valid.
         Appends the connection to self.data['connections'] on success.
- 
+
         Args:
             line: The full connection definition line, e.g.:
                 'connection: zoneA-zoneB [max_link_capacity=2]'
- 
+
         Raises:
             ParserError: If the syntax is missing a dash separator,
                 if either zone name is undefined, if the connection is
@@ -355,13 +345,13 @@ class Parser:
 
         Args:
             file: Name or path to the map file to parse.
- 
+
         Raises:
             ParserError: If the file is empty, if nb_drones is duplicated,
                 if any line has an unknown instruction,
                 if no connections are defined, or if start_hub or
                 end_hub is missing.
- 
+
         Returns:
             Dictionary with the following keys:
                 nb_drones (int): Number of drones to simulate.
@@ -389,9 +379,9 @@ class Parser:
                 no_conn_flag = False
                 self.parse_connection(line)
             elif line.startswith("nb_drones:"):
-                raise ParserError(f"duplicate nb drones in '{line}'")
+                raise ParserError(f"duplicate nb drones in line:'{line}'")
             else:
-                raise ParserError(f"unknown instruction: '{line}'")
+                raise ParserError(f"unknown instruction in line: '{line}'")
 
         if no_conn_flag:
             raise ParserError("connection missing")

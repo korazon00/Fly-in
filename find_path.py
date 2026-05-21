@@ -6,24 +6,24 @@ from parser import ParserError
 
 
 class Dijkstra:
-    """Implements Dijkstra's algorithm for finding shortest paths in the graph.
+    """
+    Implements Dijkstra's algorithm for finding shortest paths in the graph.
 
     Uses a priority queue (min-heap) for efficient node selection,
     Also supports multi-path discovery by inflating the secondary
     cost of intermediate zones after each path is found.
-    
-    Attributes:
 
-    graph: The Graph object to perform pathfinding,
-    costs: Dictionary mapping zone name to its best known
-    total movement cost from the start zone.
+    Attributes:
+        graph: The Graph object to perform pathfinding,
+        costs: Dictionary mapping zone name to its best known
+        total movement cost from the start zone.
     """
     def __init__(self, graph: Graph) -> None:
         """Initializes the Dijkstra pathfinder with a graph.
         Args:
             graph: The Graph object containing zones and connections
                 to perform pathfinding.
-        
+
         Returns:
             A list of zone name strings representing the path from
             start to end, or None if no path exists
@@ -37,8 +37,6 @@ class Dijkstra:
         Args:
             start: The Zone to begin pathfinding from.
             end: The Zone to find a path to.
-        
-        
         """
         for zone_name in self.graph.zones.keys():
             self.costs[zone_name] = float("inf")
@@ -78,7 +76,7 @@ class Dijkstra:
                     heapq.heappush(
                             heap,
                             (new_cost,
-                                best_zone[neighbor.zone_type.lower().value],
+                                best_zone[neighbor.zone_type.value.lower()],
                                 neighbor.name)
                                 )
 
@@ -88,13 +86,13 @@ class Dijkstra:
 
             """
                 Reconstructs the path from end to start using came_from map.
-            
+
             Args:
                 came_from: Dictionary mapping each zone name to the
                            name of the zone it was reached from.
                 start: The starting zone of the path.
                 end: The destination zone of the path.
-            
+
             Returns:
                 List of zone name strings from start to end,
                 or None if end was never reached.
@@ -123,7 +121,7 @@ class Dijkstra:
         Raises:
             ParserError: If start_zone or end_zone is not set on
                 the graph, or if no path exists from start to end.
- 
+
         Returns:
             A list of paths, where each path is a list of zone name
             strings from start to end. Contains at least one path.

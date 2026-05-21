@@ -7,8 +7,6 @@ import sys
 
 
 try:
-    if len(sys.argv) != 2:
-        raise ValueError("map file missing")
     file = sys.argv[1]
     parser = Parser()
     data = parser.parse(file)
