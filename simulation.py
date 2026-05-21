@@ -1,8 +1,7 @@
 
-from typing import List
-from graph import Zone, Graph, ZoneType, Connection
-
 try:
+    from typing import List
+    from graph import Zone, Graph, ZoneType, Connection
     from webcolors import name_to_hex
     from rich import print
 except ImportError:
@@ -12,7 +11,31 @@ except ImportError:
 
 
 class Drone:
+    """
+    Represents a single drone navigating through the zone network.
+ 
+    Each drone follows a pre-assigned path and tracks its current
+    position along that path. The drone can be in one of three states:
+    moving normally, in transit through a connection toward a restricted
+    zone (takes 2 turns), or finished (reached the end zone).
+ 
+    Attributes:
+        id: Unique integer identifier for this drone.
+        path: List of Zone objects from start to end.
+        position: Current index into the path list.
+        is_finish: True if the drone has reached the end zone.
+        in_conn: True if the drone is mid-transit toward a
+            restricted zone.
+    """
     def __init__(self, id: int, path: List) -> None:
+        """
+        Initializes a Drone with an ID and assigned path.
+ 
+        Args:
+            id: Unique integer identifier for the drone.
+            path: List of Zone objects the drone will follow,
+                starting at the start zone and ending at the end zone.
+        """
         self.id: int = id
         self.path: List[Zone] = path
         self.position: int = 0

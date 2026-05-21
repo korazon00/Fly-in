@@ -3,11 +3,35 @@ from webcolors import name_to_hex
 
 
 class ParserError(Exception):
+    """
+    Raised when the map file contains invalid or unexpected content.
+    """
     pass
 
 
 class Parser:
+    """
+    Reads a map file line by line, validates each instruction against
+    the expected format and constraint rules, and builds a dictionary
+    containing all zones, connections, and drone configuration.
+ 
+    The expected file format is:
+        nb_drones: <positive_integer>
+        start_hub: <name> <x> <y> [metadata]
+        end_hub: <name> <x> <y> [metadata]
+        hub: <name> <x> <y> [metadata]
+        connection: <zone1>-<zone2> [metadata]
+ 
+    Attributes:
+        data: Dictionary parsed map data with keys:
+            nb_drones, start, end, zones, and connections.
+        list_of_con: List of (zone_a, zone_b) tuples tracking
+            already-defined connections to detect duplicates.
+        coordinates_of_s_and_e: List of (x, y) tuples tracking
+            coordinates of start and end zones to ensure uniqueness.
+    """
     def __init__(self) -> None:
+        """Initializes the Parser with empty data structures."""
         self.data: Dict[str, Any] = {
             "nb_drones": 0,
             "start": None,
@@ -19,6 +43,18 @@ class Parser:
         self.coordinates_of_s_and_e: List[Tuple[int, int]] = []
 
     def readfile(self, file: str) -> List[str]:
+        """
+        Reads all lines from a map file.
+ 
+        Args:
+            file: Name or path to the map file to read.
+ 
+        Raises:
+            ParserError: If the file is not found at the given path.
+ 
+        Returns:
+            List of raw strings, one per line including newline characters.
+        """
         try:
             with open(file, "r") as f:
                 lines = f.readlines()
@@ -27,6 +63,19 @@ class Parser:
             raise ParserError(f"file not found: {file}")
 
     def cleanlines(self, lines: List[str]) -> List[str]:
+        """
+        Strips whitespace, removes empty lines and comments.
+ 
+        Lines starting with '#' are fully removed. Inline comments
+        (text after '#' on a non-comment line) are also stripped.
+ 
+        Args:
+            lines: Raw list of strings from readfile().
+ 
+        Returns:
+            Cleaned list of strings with no empty lines, no comment
+            lines, and no inline comment text.
+        """
         cleaned = []
         for line in lines:
             line = line.strip()
@@ -38,6 +87,19 @@ class Parser:
         return cleaned
 
     def parse_nb_drones(self, line: str) -> None:
+        """
+        Parses and validates the nb_drones definition line.
+
+        Expects the format: 'nb_drones: <positive_integer>'.
+
+        Args:
+            line: The first non-empty, non-comment line of the file.
+
+        Raises:
+            ParserError: If the line does not start with 'nb_drones',
+                if the syntax is invalid, if the value is not an integer,
+                or if the value is not greater than 0.
+        """
         if not line.lower().startswith("nb_drones"):
             raise ParserError("first line must define 'nb_drones'")
 
@@ -61,6 +123,29 @@ class Parser:
                        content: str,
                        conn_or_hub: str,
                        line: str) -> tuple[str, Dict[str, str]]:
+        """
+        Splits a zone or connection definition into main content and metadata.
+
+        Allowed hub metadata keys: color, zone, max_drones.
+        Allowed connection metadata key: max_link_capacity.
+
+        Args:
+            content: The content string after the instruction prefix,
+                e.g. 'roof1 3 4 [zone=restricted color=red]'.
+            conn_or_hub: Either 'hub' or 'connection' to determine
+                which metadata keys are valid.
+            line: The original full line string, used in error messages.
+
+        Raises:
+            ParserError: If metadata brackets are malformed, if a metadata
+                item is missing '=', if a value is empty, if an unknown
+                key is used, or if a key appears more than once.
+ 
+        Returns:
+            A tuple of (main_content, metadata_dict) where main_content
+            is the string before '[' and metadata_dict maps key strings
+            to value strings.
+        """
         tags_hub = ('color', 'zone', 'max_drones')
         if "[" not in content:
             return content, {}
@@ -96,6 +181,27 @@ class Parser:
         return main.strip(), metadata
 
     def parse_zone(self, line: str, zone_role: str) -> None:
+        """
+        Parses and validates a zone definition line.
+ 
+        Handles all three zone roles: 'hub', 'start_hub', and 'end_hub'.
+        Validates zone name, coordinates, type, capacity, and color.
+        Adds the zone to self.data['zones'] and sets self.data['start']
+        or self.data['end'] for the respective roles.
+ 
+        Args:
+            line: The full zone definition line, e.g.:
+                'hub: roof1 3 4 [zone=restricted color=red]'
+            zone_role: One of 'hub', 'start_hub', or 'end_hub'.
+ 
+        Raises:
+            ParserError: If any of the following are invalid:
+                zone name (contains dash or space), coordinates (not integers),
+                duplicate coordinates for start/end zones, unknown zone type,
+                invalid max_drones value, invalid color name, duplicate zone
+                name, multiple start/end definitions, or blocked start/end zone.
+        """
+
         prefix = f"{zone_role}:"
         content = line[len(prefix):].strip()
 
@@ -190,6 +296,24 @@ class Parser:
             self.data["zones"][name] = zone
 
     def parse_connection(self, line: str) -> None:
+        """
+        Parses and validates a connection definition line.
+ 
+        Validates that both referenced zones exist, that the connection
+        is not a duplicate, that a zone does not connect to itself,
+        and that max_link_capacity is valid.
+        Appends the connection to self.data['connections'] on success.
+ 
+        Args:
+            line: The full connection definition line, e.g.:
+                'connection: zoneA-zoneB [max_link_capacity=2]'
+ 
+        Raises:
+            ParserError: If the syntax is missing a dash separator,
+                if either zone name is undefined, if the connection is
+                a duplicate, if source equals destination, or if
+                max_link_capacity is not a positive integer.
+        """
         content = line[len("connection:"):].strip()
         main, meta = self.split_metadata(content, "connection", line)
 
@@ -226,6 +350,26 @@ class Parser:
         })
 
     def parse(self, file: str) -> Dict[str, Any]:
+        """
+        Parses a complete map file and returns structured data.
+
+        Args:
+            file: Name or path to the map file to parse.
+ 
+        Raises:
+            ParserError: If the file is empty, if nb_drones is duplicated,
+                if any line has an unknown instruction,
+                if no connections are defined, or if start_hub or
+                end_hub is missing.
+ 
+        Returns:
+            Dictionary with the following keys:
+                nb_drones (int): Number of drones to simulate.
+                start (dict): Start zone data dictionary.
+                end (dict): End zone data dictionary.
+                zones (dict): Mapping of zone name to zone data dict.
+                connections (list): List of connection data dicts.
+        """
         no_conn_flag = True
         lines = self.cleanlines(self.readfile(file))
 

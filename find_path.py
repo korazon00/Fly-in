@@ -78,7 +78,7 @@ class Dijkstra:
                     heapq.heappush(
                             heap,
                             (new_cost,
-                                best_zone[neighbor.zone_type.value.lower()],
+                                best_zone[neighbor.zone_type.lower().value],
                                 neighbor.name)
                                 )
 
@@ -86,6 +86,19 @@ class Dijkstra:
                           start: Zone,
                           end: Zone) -> Optional[List[str]]:
 
+            """
+                Reconstructs the path from end to start using came_from map.
+            
+            Args:
+                came_from: Dictionary mapping each zone name to the
+                           name of the zone it was reached from.
+                start: The starting zone of the path.
+                end: The destination zone of the path.
+            
+            Returns:
+                List of zone name strings from start to end,
+                or None if end was never reached.
+            """
             if end.name not in came_from:
                 return None
 
@@ -105,16 +118,15 @@ class Dijkstra:
 
     def find_paths(self) -> List[List[str]]:
         """
-        Reconstructs the path from end to start using came_from map
-        
-        Args:
-                came_from: Dictionary mapping each zone name to the
-                    name of the zone it was reached from.
-                start: The starting zone of the path.
-                end: The destination zone of the path.
+            Discovers multiple distinct paths through the graph.
+
+        Raises:
+            ParserError: If start_zone or end_zone is not set on
+                the graph, or if no path exists from start to end.
+ 
         Returns:
-                List of zone name strings from start to end,
-                or None if end was never reached.
+            A list of paths, where each path is a list of zone name
+            strings from start to end. Contains at least one path.
         """
         paths: List[List[str]] = []
 
