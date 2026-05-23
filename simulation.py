@@ -51,7 +51,7 @@ class Drone:
         """
         return self.path[self.position]
 
-    def next_z_zone(self) -> Zone | None:
+    def next_z(self) -> Zone | None:
         """Returns the next zone in the drone's path.
 
         Returns:
@@ -113,15 +113,19 @@ class Simulation:
             List of Drone objects that successfully moved this turn.
             Drones that waited are not included.
         """
+
         moved_drones: List[Drone] = []
         self.turns += 1
+
+        for conn in self.graph.connections:
+            conn.current_usage = 0
 
         for drone in self.drones:
             if drone.is_finish:
                 continue
 
             curr = drone.current_zone()
-            next_z = drone.next_z_zone()
+            next_z = drone.next_z()
 
             if next_z is None:
                 drone.is_finish = True
@@ -159,9 +163,6 @@ class Simulation:
 
             if next_z == self.graph.end_zone:
                 drone.is_finish = True
-
-        for conn in self.graph.connections:
-            conn.current_usage = 0
 
         return moved_drones
 
@@ -243,11 +244,11 @@ class Simulation:
         print(f"turn: {self.turns}")
         for drone in moved_drones:
             curr = drone.current_zone()
-            next_z_zone = drone.next_z_zone()
+            next_z = drone.next_z()
             if drone:
                 name_of_zone = self.print_color(curr)
-            if next_z_zone:
-                name_of_next_z = self.print_color(next_z_zone)
+            if next_z:
+                name_of_next_z = self.print_color(next_z)
 
             if drone.current_zone():
                 if drone.in_conn:

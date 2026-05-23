@@ -188,8 +188,6 @@ The simulation runs in **discrete turns**. Each turn:
 - Turn 2: Drone arrives at the restricted zone (`in_conn = False`)
 - The drone **must** complete transit — it cannot wait on the connection
 
-**Deadlock detection:** If no drone moves for an entire turn while drones remain undelivered, the simulation stops and reports a deadlock error.
-
 ### Design Decisions
 
 | Decision | Reason |
@@ -198,7 +196,6 @@ The simulation runs in **discrete turns**. Each turn:
 | Adjacency list over adjacency matrix | O(degree) neighbor lookup vs O(V); efficient for sparse graphs |
 | Tuple cost `(primary, priority_score)` | Tiebreaks in favor of priority zones without changing actual turn count |
 | `sec_cost` inflation for multi-path | Simple and effective way to find alternative routes without modifying the graph structure |
-| Round-robin path assignment | Evenly distributes drones without complex scheduling |
 | Object-oriented throughout | Required by project constraints; also makes state management clean |
 
 ---
@@ -230,7 +227,6 @@ This makes it immediately clear which drones are still in flight versus which ha
 - **Colors** make it easy to distinguish zones at a glance
 - **Turn headers** (`turn: N`) clearly separate each simulation step
 - **In-transit display** shows exactly where each drone is between zones
-- **Deadlock error message** immediately signals routing problems
 - **Rainbow zones** provide a fun visual cue for special zones
 
 ---
@@ -256,7 +252,7 @@ This makes it immediately clear which drones are still in flight versus which ha
 ### Algorithms and Graph Theory
 - [Dijkstra's Algorithm — Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)
 - [Priority Queue / heapq — Python Docs](https://docs.python.org/3/library/heapq.html)
-- [Introduction to Graph Theory — Khan Academy](https://www.khanacademy.org/computing/computer-science/algorithms/graph-representation/a/describing-graphs)
+- [Introduction to Graph Theory](https://www.youtube.com/watch?v=09FIEpuNpvY)
 - [Pathfinding Algorithms Visualized](https://www.redblobgames.com/pathfinding/a-star/introduction.html)
 
 ### Python References
@@ -272,14 +268,12 @@ This makes it immediately clear which drones are still in flight versus which ha
 
 ### AI Usage
 
-AI (Claude by Anthropic) was used during this project for the following tasks:
+AI was used during this project for the following tasks:
 
 | Task | How AI was used |
 |------|----------------|
 | **Understanding Dijkstra** | AI explained the algorithm step by step with traced examples before any code was written |
 | **Graph class design** | AI suggested the adjacency list structure and the `Zone`/`Connection`/`Graph` class separation |
 | **Debugging** | AI reviewed code and identified bugs such as inconsistent `came_from` key types and missing `try/except` blocks |
-| **Docstrings** | AI generated Google-style docstrings for all classes and functions based on the existing code |
-| **README** | AI generated this README based on project requirements and the actual codebase |
 
 All AI-generated content was reviewed, understood, and validated before being included in the project. No code was blindly copy-pasted — every suggestion was tested and explained during peer discussions.

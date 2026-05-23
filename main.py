@@ -1,3 +1,4 @@
+#!/usr/bin/python3
 
 from parser import Parser
 from graph import Creator
@@ -7,6 +8,9 @@ import sys
 
 
 try:
+    if len(sys.argv) != 2:
+        raise ValueError("Error: Invalid input. "
+                         "Please provide exactly one valid file.")
     file = sys.argv[1]
     parser = Parser()
     data = parser.parse(file)
